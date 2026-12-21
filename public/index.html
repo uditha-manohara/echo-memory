@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Echo — A memory that knows when not to learn</title>
+  <meta name="description" content="Echo is a write-protected associative memory. It rejects transient corrupted updates and still adapts when new evidence repeats.">
+  <meta name="theme-color" content="#f2ecdf">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Echo memory lab, back to top">
+      <span class="brand-mark" aria-hidden="true">◉</span>
+      <span class="brand-name">ECHO</span>
+      <span class="brand-tag">memory lab</span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="#idea">Idea</a>
+      <a href="#lab">Lab</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/uditha-manohara/echo-memory/blob/main/PAPER.md" target="_blank" rel="noopener">Paper ↗</a>
+      <a href="https://github.com/uditha-manohara/echo-memory" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Independent research prototype · 2026</p>
+        <h1>A memory that knows <em>when not to learn.</em></h1>
+        <p class="lede">Echo is a small associative memory for streaming facts. It rejects corrupted updates that arrive once. It still changes its mind when new evidence repeats.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#lab">Try the memory lab</a>
+          <a class="btn ghost" href="#results">See the evidence</a>
+        </div>
+        <div class="hero-stats" id="hero-stats" aria-label="Headline results">
+          <div class="stat">
+            <span class="stat-num">0.990</span>
+            <span class="stat-label">Echo fidelity at 50% corruption</span>
+            <span class="stat-note">Delta 0.475</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">1.000</span>
+            <span class="stat-label">Echo after one error per fact</span>
+            <span class="stat-note">Delta 0.092</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">3</span>
+            <span class="stat-label">consistent updates to change a belief</span>
+            <span class="stat-note">Echo K = 3 · Delta K = 1</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-visual" aria-label="Echo write gate rule illustration">
+        <div class="gate-card">
+          <div class="gate-head">
+            <span>WRITE GATE</span>
+            <span class="dot-live">● ACTIVE RULE</span>
+          </div>
+          <div class="gate-flow">
+            <div class="gate-step">
+              <span class="step-k">predict</span>
+              <span class="step-v">M k</span>
+            </div>
+            <div class="gate-arrow" aria-hidden="true">→</div>
+            <div class="gate-step">
+              <span class="step-k">compare</span>
+              <span class="step-v">‖v − Mk‖</span>
+            </div>
+          </div>
+          <div class="gate-branches">
+            <div class="branch ok">
+              <div class="branch-label">familiar · agrees</div>
+              <div class="branch-body">refine silently</div>
+            </div>
+            <div class="branch new">
+              <div class="branch-label">new key</div>
+              <div class="branch-body">write once</div>
+            </div>
+            <div class="branch wait">
+              <div class="branch-label">familiar · conflicts</div>
+              <div class="branch-body">hold · collect votes</div>
+              <div class="votes" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <div class="branch change">
+              <div class="branch-label">3 consistent votes</div>
+              <div class="branch-body">override belief</div>
+            </div>
+          </div>
+          <div class="gate-foot">delta-rule core · one fixed matrix · small controller</div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span>WRITE-PROTECTED</span><span>ONE-PASS</span><span>DELTA RULE</span><span>ZERO DEPENDENCIES</span><span>REPRODUCIBLE</span>
+        </div>
+        <div class="ticker-group">
+          <span>WRITE-PROTECTED</span><span>ONE-PASS</span><span>DELTA RULE</span><span>ZERO DEPENDENCIES</span><span>REPRODUCIBLE</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section idea" id="idea">
+      <div class="idea-grid">
+        <div class="idea-copy">
+          <p class="eyebrow">The idea</p>
+          <h2>Protect the memory. Don't freeze it.</h2>
+          <p class="idea-lede">A fast-weight memory updates its matrix on every new fact. That is how it learns quickly. It is also how one bad observation overwrites a fact that was learned many times before.</p>
+          <p>Echo wraps a delta-rule matrix in a small write controller. The matrix still does the content-addressable recall. The controller decides whether a new observation deserves a write.</p>
+          <div class="formula" aria-label="Delta rule core formula">
+            <span class="formula-label">delta-rule core</span>
+            <span class="formula-math">M ← M + η (v − M k) kᵀ</span>
+          </div>
+          <div class="callout">
+            <strong>What is new here?</strong> Delta-rule fast weights, surprise-gated memory and modern Hopfield networks are prior art. Echo's contribution is a write-protection rule with a consistency override, plus a small benchmark that anyone can reproduce. The paper states the limits plainly.
+          </div>
+        </div>
+        <ol class="rule-list">
+          <li>
+            <span class="rule-num">01</span>
+            <div>
+              <h3>Predict before you write.</h3>
+              <p>For a familiar key, Echo compares the new value with the value that memory already predicts. Agreement is refined. Disagreement is held.</p>
+            </div>
+          </li>
+          <li>
+            <span class="rule-num">02</span>
+            <div>
+              <h3>Collect evidence, not noise.</h3>
+              <p>Each conflicting value needs K = 3 consistent votes. Random errors scatter across candidates. They rarely reach the threshold.</p>
+            </div>
+          </li>
+          <li>
+            <span class="rule-num">03</span>
+            <div>
+              <h3>Let real change through.</h3>
+              <p>When one new value arrives three times, Echo commits it. Beliefs can change. They just need evidence that repeats.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section lab" id="lab">
+      <div class="section-head">
+        <p class="eyebrow">Interactive memory lab</p>
+        <h2>Break it, then teach it.</h2>
+        <p>Both experiments run in your browser with the same <code>EchoMemory</code> and <code>DeltaMemory</code> classes that the benchmark uses. Nothing leaves this page.</p>
+      </div>
+
+      <div class="lab-grid">
+        <article class="panel lab-a" aria-labelledby="lab-a-title">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">EXPERIMENT A</p>
+              <h3 id="lab-a-title">Noisy stream</h3>
+            </div>
+            <div class="panel-actions">
+              <button class="btn small primary" id="stream-noise" type="button">Inject transient noise</button>
+              <button class="btn small ghost" id="stream-reset" type="button">Reset</button>
+            </div>
+          </div>
+          <p class="panel-desc">Twelve seeded country→capital memories. Each click sends one fresh wrong answer per fact into both memories.</p>
+
+          <div class="score-row">
+            <div class="score-card echo">
+              <span class="score-name">ECHO</span>
+              <span class="score-value" id="stream-echo-acc">–</span>
+              <span class="score-sub">facts still correct</span>
+              <span class="score-bar" aria-hidden="true"><i id="stream-echo-bar"></i></span>
+            </div>
+            <div class="score-card delta">
+              <span class="score-name">DELTA</span>
+              <span class="score-value" id="stream-delta-acc">–</span>
+              <span class="score-sub">facts still correct</span>
+              <span class="score-bar" aria-hidden="true"><i id="stream-delta-bar"></i></span>
+            </div>
+          </div>
+
+          <div class="matrices">
+            <figure class="matrix-figure">
+              <figcaption><span>Echo memory matrix</span><span class="mono" id="stream-echo-state">stable</span></figcaption>
+              <canvas id="stream-echo-canvas" role="img" aria-label="Heatmap of Echo's memory matrix"></canvas>
+            </figure>
+            <figure class="matrix-figure">
+              <figcaption><span>Delta memory matrix</span><span class="mono" id="stream-delta-state">overwritten</span></figcaption>
+              <canvas id="stream-delta-canvas" role="img" aria-label="Heatmap of Delta's memory matrix"></canvas>
+            </figure>
+          </div>
+          <div class="matrix-legend" aria-hidden="true">
+            <span>−</span><span class="legend-bar"></span><span>+</span><span class="legend-note">weight</span>
+          </div>
+
+          <div class="lab-log" id="stream-log" role="log" aria-live="polite" aria-label="Noisy stream action log"></div>
+        </article>
+
+        <article class="panel lab-b" aria-labelledby="lab-b-title">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">EXPERIMENT B</p>
+              <h3 id="lab-b-title">Change a belief</h3>
+            </div>
+            <button class="btn small ghost" id="drill-reset" type="button">Reset drill</button>
+          </div>
+          <p class="panel-desc">Pick a fact and a conflicting new answer. Send it once and again. Echo holds for K = 3 consistent updates. Delta yields on the first.</p>
+
+          <div class="drill-controls">
+            <label for="drill-fact">Fact
+              <select id="drill-fact"></select>
+            </label>
+            <label for="drill-answer">Conflicting new answer
+              <select id="drill-answer"></select>
+            </label>
+          </div>
+
+          <div class="belief-grid">
+            <div class="belief-card echo">
+              <p class="mono">ECHO · K = 3</p>
+              <p class="belief-value" id="drill-echo-answer">–</p>
+              <p class="belief-note" id="drill-echo-note">Clean memory</p>
+              <div class="vote-dots" id="drill-votes" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <div class="belief-card delta">
+              <p class="mono">DELTA · K = 1</p>
+              <p class="belief-value" id="drill-delta-answer">–</p>
+              <p class="belief-note" id="drill-delta-note">Clean memory</p>
+            </div>
+          </div>
+
+          <div class="drill-actions">
+            <button class="btn primary" id="drill-send" type="button">Send one conflicting update</button>
+            <span class="drill-count" id="drill-count">0 updates sent</span>
+          </div>
+
+          <div class="lab-log" id="drill-log" role="log" aria-live="polite" aria-label="Belief drill action log"></div>
+        </article>
+      </div>
+
+      <p class="lab-note">The demo uses one-hot answer codes with 48-dimensional keys so the heatmaps stay small. The experiments use dense random unit vectors. Both use the same engine. <a href="#results">See the full results ↓</a></p>
+    </section>
+
+    <section class="section results" id="results">
+      <div class="section-head">
+        <p class="eyebrow">Reproducible evidence</p>
+        <h2>Protection with a price of three repeats.</h2>
+        <p>Synthetic streaming benchmark: 64-dimensional keys and values, 16 facts, mean of 8 seeds. Higher is better. Every number comes from <code>npm run experiments</code> and is stored in <code>results/results.json</code>.</p>
+      </div>
+
+      <div class="chart-grid">
+        <figure class="chart-card wide">
+          <figcaption>
+            <span class="chart-title">Noisy stream</span>
+            <span class="chart-sub">Cosine fidelity vs random corruption rate · mean of 8 seeds</span>
+          </figcaption>
+          <div class="legend" id="legend-noise" aria-hidden="true"></div>
+          <div class="chart" id="chart-noise"></div>
+        </figure>
+
+        <figure class="chart-card">
+          <figcaption>
+            <span class="chart-title">Legitimate drift</span>
+            <span class="chart-sub">New-value cosine after r consistent updates · Echo switches at r = 3</span>
+          </figcaption>
+          <div class="legend" id="legend-drift" aria-hidden="true"></div>
+          <div class="chart" id="chart-drift"></div>
+        </figure>
+
+        <figure class="chart-card">
+          <figcaption>
+            <span class="chart-title">After one transient error per fact</span>
+            <span class="chart-sub">Cosine fidelity to the true values</span>
+          </figcaption>
+          <div class="chart" id="chart-protection"></div>
+        </figure>
+
+        <figure class="chart-card">
+          <figcaption>
+            <span class="chart-title">Ablation at 50% corruption</span>
+            <span class="chart-sub">Which parts of Echo matter? · cosine fidelity</span>
+          </figcaption>
+          <div class="chart" id="chart-ablation"></div>
+        </figure>
+
+        <aside class="notes-card" aria-label="Reading the results">
+          <p class="mono">READING THE RESULTS</p>
+          <h3>What the benchmark says</h3>
+          <ul>
+            <li>Under random corruption, Echo keeps high fidelity. Delta is pulled toward the last write.</li>
+            <li>Hebbian averaging already resists zero-mean noise. Its recall falls as load grows, and it holds a mixture of old and new values.</li>
+            <li>Modern Hopfield is the strongest noisy-cue baseline here. It pays with a memory that grows with the stream.</li>
+            <li>Echo does not beat Delta on noisy cues, and write protection costs some capacity at very high load. The paper lists these limits.</li>
+          </ul>
+          <p class="notes-links">
+            <a href="https://github.com/uditha-manohara/echo-memory/blob/main/PAPER.md" target="_blank" rel="noopener">Read the paper ↗</a>
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">◉</span>
+      <strong>ECHO</strong>
+      <span>write-protected associative memory</span>
+    </div>
+    <p>Independent research prototype. Not peer reviewed. Built by Uditha Manohara Prasad. Code and paper are MIT licensed.</p>
+    <nav class="footer-links" aria-label="Project links">
+      <a href="https://github.com/uditha-manohara/echo-memory/blob/main/PAPER.md" target="_blank" rel="noopener">Paper</a>
+      <a href="https://github.com/uditha-manohara/echo-memory/blob/main/README.md" target="_blank" rel="noopener">README</a>
+      <a href="/results/tables.md" target="_blank" rel="noopener">All results</a>
+      <a href="https://github.com/uditha-manohara/echo-memory" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

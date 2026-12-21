@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Echo, please cite this repository."
+title: "Echo: Write-Protected Associative Memory for Streaming Facts"
+abstract: >-
+  Echo is a delta-rule associative memory with a write controller that rejects
+  transient corrupted updates and commits a conflicting value only after K
+  consistent observations. This repository contains the engine, a reproducible
+  synthetic benchmark, tests, a browser lab, and a preprint-style report.
+type: software
+authors:
+  - family-names: Prasad
+    given-names: Uditha Manohara
+version: 0.1.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "https://github.com/uditha-manohara/echo-memory"
+keywords:
+  - associative memory
+  - fast weights
+  - delta rule
+  - memory poisoning
+  - continual learning
+  - modern Hopfield networks

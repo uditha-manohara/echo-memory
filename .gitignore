@@ -1,0 +1,16 @@
+# Local environment and logs
+.env
+.env.*
+*.log
+
+# Dependencies (Echo has none, but keep this for convenience)
+node_modules/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Scratch space
+scratch/
