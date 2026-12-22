@@ -43,7 +43,7 @@ npm run demo          # browser lab at http://127.0.0.1:4340
 
 There is no `npm install` step. The code uses only the Node standard library and plain browser JavaScript.
 
-Use a different demo port with `DEMO_PORT=4350 npm run demo`. Run `npm run check` to syntax-check all source files.
+Use a different demo port with `DEMO_PORT=4341 npm run demo`. Run `npm run check` to syntax-check all source files.
 
 ## Browser lab
 
@@ -176,6 +176,7 @@ echo-memory/
     tables.md          generated tables
   PAPER.md             preprint-style technical report
   README.md
+  CITATION.cff         citation metadata
   LICENSE              MIT
 ```
 
